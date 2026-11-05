@@ -1,21 +1,26 @@
+
 import json
 import os
-from pathlib import Path
+
 
 def load_candidate_profile():
-    profile_path = os.getenv("CANDIDATE_PROFILE_PATH")
+    raw_profile = os.getenv("CANDIDATE_PROFILE_JSON")
 
-    if not profile_path:
+    if not raw_profile:
         raise RuntimeError(
-            "CANDIDATE_PROFILE_PATH n'est pas configuré"
+            "CANDIDATE_PROFILE_JSON n'est pas configuré"
         )
 
-    path = Path(profile_path)
+    try:
+        profile = json.loads(raw_profile)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(
+            "Le profil candidat contient un JSON invalide"
+        ) from exc
 
-    if not path.is_file():
-        raise FileNotFoundError(
-            "Profil candidat introuvable"
+    if not isinstance(profile, dict):
+        raise RuntimeError(
+            "Le profil candidat doit être un objet JSON"
         )
 
-    with path.open("r", encoding="utf-8") as file:
-        return json.load(file)
+    return profile
