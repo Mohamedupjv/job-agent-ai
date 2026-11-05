@@ -9,3 +9,7 @@ __pycache__/
 *.log
 playwright/.auth/
 generated/
+# Données personnelles
+candidate_profile_private*.json
+private/
+.env
